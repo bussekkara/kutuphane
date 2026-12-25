@@ -1,0 +1,95 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+
+import pytest
+from sqlalchemy.exc import IntegrityError
+
+from app.orm_modeller import OduncDB
+
+
+def odunc_ver(client, gorevli, nusha_id, kullanici_id):
+    return client.post("/oduncler", headers=gorevli,
+                       json={"nushaId": nusha_id, "kullaniciId": kullanici_id})
+
+
+def test_ayni_nusha_iki_kez_409(client, hesap, gorevli, kitap_ekle):
+    nusha = kitap_ekle()["nushalar"][0]["id"]
+    ayse, _ = hesap("ayse")
+    can, _ = hesap("can")
+    assert odunc_ver(client, gorevli, nusha, ayse).status_code == 201
+    assert odunc_ver(client, gorevli, nusha, can).status_code == 409
+
+
+def test_kismi_indeks_veritabaninda_da_engeller(client, hesap, gorevli, kitap_ekle, oturum):
+    nusha = kitap_ekle()["nushalar"][0]["id"]
+    ayse, _ = hesap("ayse")
+    odunc_ver(client, gorevli, nusha, ayse)
+    with oturum() as db, pytest.raises(IntegrityError):
+        db.add(OduncDB(nusha_id=nusha, kullanici_id=ayse,
+                       alis_tarihi="x", son_iade_tarihi="y"))
+        db.commit()
+
+
+def test_dorduncu_odunc_409(client, hesap, gorevli, kitap_ekle):
+    nushalar = kitap_ekle(nusha=4)["nushalar"]
+    ayse, _ = hesap("ayse")
+    kodlar = [odunc_ver(client, gorevli, n["id"], ayse).status_code for n in nushalar]
+    assert kodlar == [201, 201, 201, 409]
+
+
+def test_iade_kaydi_saklar_nusha_rafta(client, hesap, gorevli, kitap_ekle):
+    kitap = kitap_ekle()
+    ayse, baslik = hesap("ayse")
+    odunc = odunc_ver(client, gorevli, kitap["nushalar"][0]["id"], ayse).json()
+    iade = client.post(f"/oduncler/{odunc['id']}/iade", headers=gorevli)
+    assert iade.status_code == 200
+    assert iade.json()["iadeTarihi"] is not None
+    assert client.get("/oduncler/benim", headers=baslik).json()[0]["durum"] == "iade_edildi"
+    assert client.get(f"/kitaplar/{kitap['id']}").json()["raftaSayisi"] == 1
+    assert client.post(f"/oduncler/{odunc['id']}/iade", headers=gorevli).status_code == 409
+
+
+def test_rezervasyon_akisi(client, hesap, gorevli, kitap_ekle):
+    kitap = kitap_ekle()
+    ali, _ = hesap("ali")
+    _, ayse = hesap("ayse")
+    istek = {"kitapId": kitap["id"]}
+    # Rafta nüsha varken rezervasyon yapılamaz.
+    assert client.post("/rezervasyonlar", json=istek, headers=ayse).status_code == 409
+    odunc = odunc_ver(client, gorevli, kitap["nushalar"][0]["id"], ali).json()
+    assert client.post("/rezervasyonlar", json=istek, headers=ayse).status_code == 201
+    assert client.post("/rezervasyonlar", json=istek, headers=ayse).status_code == 409
+    client.post(f"/oduncler/{odunc['id']}/iade", headers=gorevli)
+    assert client.get("/rezervasyonlar/benim", headers=ayse).json()[0]["durum"] == "hazir"
+
+
+def test_uzatma_bir_kez(client, hesap, gorevli, kitap_ekle):
+    nusha = kitap_ekle()["nushalar"][0]["id"]
+    ayse, baslik = hesap("ayse")
+    _, can = hesap("can")
+    odunc = odunc_ver(client, gorevli, nusha, ayse).json()
+    yol = f"/oduncler/{odunc['id']}/uzat"
+    assert client.post(yol, headers=can).status_code == 403
+    yeni = client.post(yol, headers=baslik).json()["sonIadeTarihi"]
+    fark = datetime.fromisoformat(yeni) - datetime.fromisoformat(odunc["sonIadeTarihi"])
+    assert fark == timedelta(days=7)
+    assert client.post(yol, headers=baslik).status_code == 409
+
+
+def test_gecikmis_filtresi(client, hesap, gorevli, kitap_ekle, oturum):
+    nusha = kitap_ekle()["nushalar"][0]["id"]
+    ayse, _ = hesap("ayse")
+    odunc = odunc_ver(client, gorevli, nusha, ayse).json()
+    assert client.get("/oduncler?gecikmis=true", headers=gorevli).json() == []
+    with oturum() as db:
+        db.get(OduncDB, odunc["id"]).son_iade_tarihi = "2000-01-01T00:00:00"
+        db.commit()
+    assert len(client.get("/oduncler?gecikmis=true", headers=gorevli).json()) == 1
+
+
+def test_eszamanli_odunc_yalniz_biri_201(client, hesap, gorevli, kitap_ekle):
+    nusha = kitap_ekle()["nushalar"][0]["id"]
+    uyeler = [hesap("ayse")[0], hesap("can")[0]]
+    with ThreadPoolExecutor(max_workers=2) as havuz:
+        cevaplar = list(havuz.map(lambda u: odunc_ver(client, gorevli, nusha, u), uyeler))
+    assert sorted(c.status_code for c in cevaplar) == [201, 409]
