@@ -85,6 +85,16 @@ Girişte e-posta değil, kullanıcı adı yazılır. Örnek veride 9 türde 49 k
 
 ## Kaynaklar ve YZ kullanımı
 
+**Kaynaklar:** IST4017 ders notları ve slaytları (Doç. Dr. Tolga Berber), IST4017 dönem projeleri dokümanı.
+
+**YZ kullanımı:** Kod, testler ve bu README Claude (Anthropic) ile yazıldı.
+
 | Araç | Ne için? | Etkilenen dosyalar | Nasıl doğrulandı? |
 |---|---|---|---|
-| Claude (Anthropic) | Kod, testler ve README'nin yazımı | sunucu/, istemci/, README.md | pytest, tsc, build, tarayıcı denemesi |
+| Claude | Veri modeli, kısmi UNIQUE indeks, ödünç ve rezervasyon kuralları | `orm_modeller.py`, `depo.py`, `rotalar/` | `test_odunc.py`, `test_katalog.py` |
+| Claude | JWT ile giriş, rol denetimi, hız sınırı | `guvenlik.py`, `bagimliliklar.py`, `hiz_siniri.py` | `test_yetki.py` |
+| Claude | Sayfalar, bileşenler ve arayüz tasarımı | `istemci/src/` | `tsc`, `build`, tarayıcı denemesi |
+| Claude | Testler, örnek veri ve README | `tests/`, `tohum.py`, `README.md` | `pytest`, sıfırdan kurulum denemesi |
+
+**Öğrencinin kararları:** Proje seçimi; uygulamanın denenmesi ve ilk arayüzün yetersiz bulunup yeniden
+tasarlatılması; rezerve etme ve iptalin katalogda görünür olması; kitap ve tür sayısının artırılması.
