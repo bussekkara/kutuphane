@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { istekGonder } from '../api';
 import { HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
 import { KitapKapagi } from '../bilesenler/KitapKapagi';
@@ -17,6 +17,7 @@ export function KatalogSayfasi() {
   const kategori = parametreler.get('kategori') ?? '';
   const q = parametreler.get('q') ?? '';
   const sayfa = Math.max(1, Number(parametreler.get('sayfa')) || 1);
+  const { search } = useLocation();
   const [arama, setArama] = useState(q);
 
   const rezervasyonlar = useRezervasyonlarim();
@@ -114,7 +115,10 @@ export function KatalogSayfasi() {
                 <KitapKapagi {...kitap} />
                 <div className="kitap-bilgi">
                   <h2>
-                    <Link to={`/kitaplar/${kitap.id}`}>{kitap.baslik}</Link>
+                    {/* Süzgeçler kitap sayfasına taşınır, "Kataloğa dön" oraya geri getirir. */}
+                    <Link to={`/kitaplar/${kitap.id}`} state={{ katalog: search }}>
+                      {kitap.baslik}
+                    </Link>
                   </h2>
                   <p className="soluk">
                     {kitap.yazar} · {kitap.yayinYili}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { hataMetni, istekGonder } from '../api';
 import { BilgiMesaji, HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
 import { KitapFormu, type KitapAlanlari } from '../bilesenler/KitapFormu';
@@ -20,6 +20,9 @@ const NUSHA_DURUMU = {
 export function KitapDetaySayfasi() {
   const { id } = useParams();
   const git = useNavigate();
+  // Katalogdan gelindiyse arama, tür ve sayfa (ör. "?q=ali&sayfa=2"); yoksa boş.
+  const { state } = useLocation();
+  const katalogAdresi = `/${state?.katalog ?? ''}`;
   const { kullanici, token } = useOturum();
   const [hata, setHata] = useState('');
   const [bilgi, setBilgi] = useState('');
@@ -76,7 +79,7 @@ export function KitapDetaySayfasi() {
     if (!window.confirm('Kitap silinsin mi?')) return;
     try {
       await istekGonder(`/kitaplar/${id}`, { metot: 'DELETE', token });
-      git('/');
+      git(katalogAdresi);
     } catch (e) {
       setHata(hataMetni(e));
     }
@@ -85,7 +88,7 @@ export function KitapDetaySayfasi() {
   return (
     <>
       <p>
-        <Link to="/">← Kataloğa dön</Link>
+        <Link to={katalogAdresi}>← Kataloğa dön</Link>
       </p>
       <section className="kart detay">
         <KitapKapagi {...kitap} />
