@@ -24,6 +24,14 @@ def test_uye_odunc_listesini_goremez_403(client, hesap):
     assert client.get("/oduncler", headers=uye).status_code == 403
 
 
+def test_uye_aramasi_yalniz_kutuphaneciye_acik(client, hesap, gorevli):
+    _, uye = hesap("ayse")
+    adres = "/uyeler?q=ayse"
+    assert client.get(adres).status_code == 401
+    assert client.get(adres, headers=uye).status_code == 403
+    assert client.get(adres, headers=gorevli).status_code == 200
+
+
 def test_baskasinin_rezervasyonunu_iptal_403(client, hesap, gorevli, kitap_ekle):
     kitap = kitap_ekle()
     ali_id, _ = hesap("ali")
