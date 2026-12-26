@@ -15,7 +15,7 @@ export function KorumaliRota({ rol, children }: { rol: Rol; children: ReactNode 
   const konum = useLocation();
 
   if (yukleniyor) return <Yukleniyor />;
-  if (!kullanici) return <Navigate to="/giris" state={{ onceki: konum.pathname }} replace />;
+  if (!kullanici) return <Navigate to="/giris" state={{ onceki: konum.pathname, rol }} replace />;
   if (kullanici.rol !== rol) return <YetkiYok />;
   return children;
 }

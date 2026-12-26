@@ -6,7 +6,7 @@ export interface OturumBaglami {
   kullanici: Kullanici | null;
   token: string | null;
   yukleniyor: boolean;
-  girisYap: (kullaniciAdi: string, sifre: string) => Promise<void>;
+  girisYap: (kullaniciAdi: string, sifre: string) => Promise<Kullanici>;
   kayitOl: (kullaniciAdi: string, eposta: string, sifre: string) => Promise<void>;
   cikisYap: () => void;
 }
@@ -50,6 +50,7 @@ export function OturumProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(ANAHTAR, cevap.access_token);
     setKullanici(ben);
     setToken(cevap.access_token);
+    return ben;
   }
 
   async function kayitOl(kullaniciAdi: string, eposta: string, sifre: string) {

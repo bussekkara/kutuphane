@@ -18,8 +18,10 @@ export function GirisSayfasi() {
     olay.preventDefault();
     setHata('');
     try {
-      await girisYap(kullaniciAdi.trim(), sifre);
-      git(konum.state?.onceki ?? '/');
+      const giren = await girisYap(kullaniciAdi.trim(), sifre);
+      // Önceki sayfa başka bir role aitse (ör. üye çıktı, kütüphaneci girdi) kataloğa git.
+      const { onceki = '/', rol } = konum.state ?? {};
+      git(rol && rol !== giren.rol ? '/' : onceki);
     } catch (e) {
       setHata(hataMetni(e));
     }
