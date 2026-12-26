@@ -102,4 +102,5 @@ projesi için kullanılır. Kapağı olmayan kitapta türün renginde yazılı k
 | Claude | Testler, örnek veri ve README | `tests/`, `tohum.py`, `README.md` | `pytest`, sıfırdan kurulum denemesi |
 
 **Öğrencinin kararları:** Proje seçimi; uygulamanın denenmesi ve ilk arayüzün yetersiz bulunup yeniden
-tasarlatılması; rezerve etme ve iptalin katalogda görünür olması; kitap ve tür sayısının artırılması.
+tasarlatılması; rezerve etme ve iptalin katalogda görünür olması; kitap ve tür sayısının artırılması;
+ödünç formunda barkod yerine adla arama; kütüphaneciye rezervasyon listesi eklenmesi.
