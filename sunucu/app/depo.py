@@ -43,11 +43,8 @@ class Depo:
 
     # --- Kitaplar ve nüshalar ---
 
-    def kitap_listele(
-        self, kategori: str | None, q: str | None, sayfa: int, boyut: int
-    ) -> list[KitapDB]:
-        # selectinload: rafta_sayisi için kitap başına ayrı sorgu atılmasın (N+1).
-        stmt = select(KitapDB).options(selectinload(KitapDB.nushalar))
+    def _kitap_suz(self, stmt, kategori: str | None, q: str | None):
+        """Liste ve toplam sayı aynı süzgeci kullansın diye tek yerde."""
         if kategori:
             stmt = stmt.where(KitapDB.kategori == kategori)
         if q:
@@ -57,6 +54,18 @@ class Depo:
                     KitapDB.yazar.contains(q, autoescape=True),
                 )
             )
+        return stmt
+
+    def kitap_say(self, kategori: str | None, q: str | None) -> int:
+        stmt = self._kitap_suz(select(func.count(KitapDB.id)), kategori, q)
+        return self.db.scalar(stmt)
+
+    def kitap_listele(
+        self, kategori: str | None, q: str | None, sayfa: int, boyut: int
+    ) -> list[KitapDB]:
+        # selectinload: rafta_sayisi için kitap başına ayrı sorgu atılmasın (N+1).
+        stmt = select(KitapDB).options(selectinload(KitapDB.nushalar))
+        stmt = self._kitap_suz(stmt, kategori, q)
         stmt = stmt.order_by(KitapDB.baslik, KitapDB.id)
         stmt = stmt.limit(boyut).offset((sayfa - 1) * boyut)
         return list(self.db.scalars(stmt))

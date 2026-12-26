@@ -52,7 +52,7 @@ Girişte e-posta değil, kullanıcı adı yazılır. Örnek veride 9 türde 49 k
 |---|---|---|
 | POST | /auth/kayit, /auth/token | Herkes |
 | GET | /auth/ben | Giriş yapan |
-| GET | /kitaplar (kategori, q, sayfa, boyut), /kitaplar/kategoriler, /kitaplar/{id} | Herkes |
+| GET | /kitaplar (kategori, q, sayfa, boyut), /kitaplar/sayi (kategori, q), /kitaplar/kategoriler, /kitaplar/{id} | Herkes |
 | POST, PUT, DELETE | /kitaplar, /kitaplar/{id} | Kütüphaneci |
 | POST | /kitaplar/{id}/nushalar | Kütüphaneci |
 | GET | /nushalar/barkod/{barkod}, /nushalar/siradaki-barkod (kitap_id) | Kütüphaneci |

@@ -22,6 +22,21 @@ def test_arama(client, kitap_ekle):
     assert client.get("/kitaplar?q=" + "a" * 101).status_code == 422
 
 
+def test_kitap_sayisi_suzgece_uyar(client, kitap_ekle):
+    def say(ek=""):
+        return client.get(f"/kitaplar/sayi{ek}").json()["toplam"]
+
+    assert say() == 0
+    kitap_ekle(1, baslik="Kozmos", nusha=3)  # nüsha sayısı toplamı şişirmemeli
+    kitap_ekle(2, baslik="Kozmik", kategori="Bilim")
+    kitap_ekle(3)
+    assert say() == 3
+    assert say("?kategori=Roman") == 2
+    assert say("?q=Koz") == 2
+    assert say("?q=Koz&kategori=Bilim") == 1
+    assert say("?q=yok") == 0
+
+
 def test_tekrarlanan_isbn_409(client, gorevli, kitap_ekle):
     kitap_ekle(1)
     govde = {"baslik": "A", "yazar": "B", "isbn": "isbn-1", "yayinYili": 2000,

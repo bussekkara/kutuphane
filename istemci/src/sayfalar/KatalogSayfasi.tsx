@@ -22,12 +22,17 @@ export function KatalogSayfasi() {
 
   const rezervasyonlar = useRezervasyonlarim();
 
-  const { durum, yenile } = useVeri<Kitap[]>(
-    (signal) => {
-      const sorgu = new URLSearchParams({ sayfa: String(sayfa), boyut: String(BOYUT) });
-      if (kategori) sorgu.set('kategori', kategori);
-      if (q) sorgu.set('q', q);
-      return istekGonder(`/kitaplar?${sorgu.toString()}`, { signal });
+  // Kitaplar ve toplam sayı birlikte istenir, ekranda birbirini tutmayan bilgi kalmaz.
+  const { durum, yenile } = useVeri<{ kitaplar: Kitap[]; toplam: number }>(
+    async (signal) => {
+      const suzgec = new URLSearchParams();
+      if (kategori) suzgec.set('kategori', kategori);
+      if (q) suzgec.set('q', q);
+      const [kitaplar, { toplam }] = await Promise.all([
+        istekGonder<Kitap[]>(`/kitaplar?sayfa=${sayfa}&boyut=${BOYUT}&${suzgec}`, { signal }),
+        istekGonder<{ toplam: number }>(`/kitaplar/sayi?${suzgec}`, { signal }),
+      ]);
+      return { kitaplar, toplam };
     },
     [kategori, q, sayfa],
   );
@@ -35,6 +40,9 @@ export function KatalogSayfasi() {
     (signal) => istekGonder('/kitaplar/kategoriler', { signal }),
     [],
   );
+
+  const toplam = durum.tur === 'basarili' ? durum.veri.toplam : 0;
+  const sayfaSayisi = Math.max(1, Math.ceil(toplam / BOYUT));
 
   function suz(yeni: { kategori?: string; q?: string; sayfa?: number }) {
     const sonuc = { kategori, q, sayfa: 1, ...yeni };
@@ -108,9 +116,15 @@ export function KatalogSayfasi() {
       {durum.tur === 'hata' && <HataMesaji mesaj={durum.mesaj} />}
       {durum.tur === 'basarili' && (
         <>
-          {durum.veri.length === 0 && <p className="bos">Bu süzgeçle kitap bulunamadı.</p>}
+          {durum.veri.kitaplar.length === 0 ? (
+            <p className="bos">Bu süzgeçle kitap bulunamadı.</p>
+          ) : (
+            <p className="soluk" role="status">
+              {toplam} kitap bulundu
+            </p>
+          )}
           <ul className="kitaplar">
-            {durum.veri.map((kitap) => (
+            {durum.veri.kitaplar.map((kitap) => (
               <li key={kitap.id} className="kart kitap">
                 <KitapKapagi {...kitap} />
                 <div className="kitap-bilgi">
@@ -140,11 +154,17 @@ export function KatalogSayfasi() {
             ))}
           </ul>
           <div className="sayfalar">
-            <button disabled={sayfa === 1} onClick={() => suz({ sayfa: sayfa - 1 })}>
+            {/* Adrese elle büyük bir sayfa yazıldıysa "Önceki" son gerçek sayfaya götürür. */}
+            <button
+              disabled={sayfa === 1}
+              onClick={() => suz({ sayfa: Math.min(sayfa - 1, sayfaSayisi) })}
+            >
               Önceki
             </button>
-            <span>Sayfa {sayfa}</span>
-            <button disabled={durum.veri.length < BOYUT} onClick={() => suz({ sayfa: sayfa + 1 })}>
+            <span>
+              Sayfa {sayfa} / {sayfaSayisi}
+            </span>
+            <button disabled={sayfa >= sayfaSayisi} onClick={() => suz({ sayfa: sayfa + 1 })}>
               Sonraki
             </button>
           </div>

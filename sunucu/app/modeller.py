@@ -85,6 +85,10 @@ class NushaOlustur(KamelModel):
     barkod: Metin
 
 
+class KitapSayisi(KamelModel):
+    toplam: int
+
+
 class SiradakiBarkod(KamelModel):
     barkod: str
 

@@ -7,6 +7,7 @@ from app.modeller import (
     KitapDetay,
     KitapGuncelle,
     KitapOlustur,
+    KitapSayisi,
     Nusha,
     NushaGuncelle,
     NushaOlustur,
@@ -28,7 +29,16 @@ def kitap_liste(
     return depo.kitap_listele(kategori, q, sayfa, boyut)
 
 
-# Sabit yollu rota, /kitaplar/{kitap_id}'den ÖNCE tanımlanmalı.
+# Sabit yollu rotalar, /kitaplar/{kitap_id}'den ÖNCE tanımlanmalı.
+@router.get("/kitaplar/sayi", response_model=KitapSayisi)
+def kitap_sayisi(
+    kategori: str | None = None,
+    q: str | None = Query(default=None, max_length=100),
+    depo: Depo = Depends(get_depo),
+):
+    return KitapSayisi(toplam=depo.kitap_say(kategori, q))
+
+
 @router.get("/kitaplar/kategoriler", response_model=list[str])
 def kategori_liste(depo: Depo = Depends(get_depo)):
     return depo.kategoriler()
