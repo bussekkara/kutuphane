@@ -63,6 +63,7 @@ Girişte e-posta değil, kullanıcı adı yazılır. Örnek veride 9 türde 49 k
 | GET | /oduncler/benim | Üye |
 | POST | /oduncler/{id}/uzat | Üye (sahibi) |
 | GET | /rezervasyonlar/benim | Üye |
+| GET | /rezervasyonlar | Kütüphaneci |
 | POST | /rezervasyonlar | Üye |
 | DELETE | /rezervasyonlar/{id} | Üye (sahibi) |
 

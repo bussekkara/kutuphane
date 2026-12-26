@@ -306,6 +306,16 @@ class Depo:
             self._siradakini_hazirla(rezervasyon.kitap_id)
         self.db.commit()
 
+    def suren_rezervasyonlar(self) -> list[RezervasyonDB]:
+        stmt = (
+            select(RezervasyonDB)
+            .options(selectinload(RezervasyonDB.kitap), selectinload(RezervasyonDB.kullanici))
+            .where(RezervasyonDB.durum.in_(AKTIF_REZERVASYON))
+            # Alfabede "hazir" sonra geldiği için desc() teslim bekleyenleri başa alır.
+            .order_by(RezervasyonDB.durum.desc(), RezervasyonDB.olusturma_zamani)
+        )
+        return list(self.db.scalars(stmt))
+
     def rezervasyonlarim(self, kullanici_id: int) -> list[RezervasyonDB]:
         stmt = (
             select(RezervasyonDB)

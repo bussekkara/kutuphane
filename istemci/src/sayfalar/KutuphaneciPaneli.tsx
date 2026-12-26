@@ -4,6 +4,7 @@ import { hataMetni, istekGonder } from '../api';
 import { BilgiMesaji, HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
 import { BOS_KITAP, KitapFormu, type KitapAlanlari } from '../bilesenler/KitapFormu';
 import { OduncVerFormu } from '../bilesenler/OduncVerFormu';
+import { RezervasyonListesi } from '../bilesenler/RezervasyonListesi';
 import { useOturum } from '../context/useOturum';
 import { useBaslik } from '../hooks/useBaslik';
 import { useVeri } from '../hooks/useVeri';
@@ -13,6 +14,7 @@ import { gecikmisMi, tarihYaz } from '../yardimcilar';
 const SEKMELER = [
   { ad: 'odunc', etiket: 'Ödünç ver' },
   { ad: 'iade', etiket: 'İade al' },
+  { ad: 'rezervasyon', etiket: 'Rezervasyonlar' },
   { ad: 'kitap', etiket: 'Yeni kitap ekle' },
 ];
 
@@ -167,6 +169,8 @@ export function KutuphaneciPaneli() {
           <OduncVerFormu ilkBarkod={parametreler.get('barkod') ?? ''} oduncVer={oduncVer} />
         </section>
       )}
+
+      {sekme === 'rezervasyon' && <RezervasyonListesi />}
 
       {sekme === 'kitap' && (
         <section className="kart">

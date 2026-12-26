@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 
-from app.bagimliliklar import get_current_uye
+from app.bagimliliklar import get_current_kutuphaneci, get_current_uye
 from app.depo import Depo, get_depo
 from app.modeller import Rezervasyon, RezervasyonOlustur
 from app.orm_modeller import KullaniciDB
@@ -13,6 +13,13 @@ def rezervasyonlarim(
     kullanici: KullaniciDB = Depends(get_current_uye), depo: Depo = Depends(get_depo)
 ):
     return depo.rezervasyonlarim(kullanici.id)
+
+
+@router.get(
+    "", response_model=list[Rezervasyon], dependencies=[Depends(get_current_kutuphaneci)]
+)
+def rezervasyon_liste(depo: Depo = Depends(get_depo)):
+    return depo.suren_rezervasyonlar()
 
 
 @router.post("", response_model=Rezervasyon, status_code=201)

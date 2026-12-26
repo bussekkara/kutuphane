@@ -63,6 +63,35 @@ def test_rezervasyon_akisi(client, hesap, gorevli, kitap_ekle):
     assert client.get("/rezervasyonlar/benim", headers=ayse).json()[0]["durum"] == "hazir"
 
 
+def test_kutuphaneci_suren_rezervasyonlari_gorur(client, hesap, gorevli, kitap_ekle):
+    kitaplar = [kitap_ekle(1), kitap_ekle(2)]
+    ali, _ = hesap("ali")
+    _, ayse = hesap("ayse")
+    _, can = hesap("can")
+    oduncler = [
+        client.post("/oduncler", headers=gorevli,
+                    json={"nushaId": k["nushalar"][0]["id"], "kullaniciId": ali}).json()
+        for k in kitaplar
+    ]
+
+    def rezerve_et(kitap, uye):
+        return client.post("/rezervasyonlar", json={"kitapId": kitap["id"]}, headers=uye).json()
+
+    rezerve_et(kitaplar[0], ayse)
+    rezerve_et(kitaplar[1], can)
+    iptal = rezerve_et(kitaplar[1], ayse)
+    client.delete(f"/rezervasyonlar/{iptal['id']}", headers=ayse)  # listede görünmemeli
+    client.post(f"/oduncler/{oduncler[1]['id']}/iade", headers=gorevli)  # can'ınki hazır olur
+
+    assert client.get("/rezervasyonlar").status_code == 401
+    assert client.get("/rezervasyonlar", headers=ayse).status_code == 403
+    liste = client.get("/rezervasyonlar", headers=gorevli).json()
+    assert [(r["kullaniciAdi"], r["kitapBaslik"], r["durum"]) for r in liste] == [
+        ("can", "Kitap 2", "hazir"),
+        ("ayse", "Kitap 1", "bekliyor"),
+    ]
+
+
 def test_uzatma_bir_kez(client, hesap, gorevli, kitap_ekle):
     nusha = kitap_ekle()["nushalar"][0]["id"]
     ayse, baslik = hesap("ayse")

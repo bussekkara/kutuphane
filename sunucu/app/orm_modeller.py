@@ -98,7 +98,12 @@ class RezervasyonDB(Base):
     durum: Mapped[str] = mapped_column(default="bekliyor")
 
     kitap: Mapped[KitapDB] = relationship(back_populates="rezervasyonlar")
+    kullanici: Mapped[KullaniciDB] = relationship()
 
     @property
     def kitap_baslik(self) -> str:
         return self.kitap.baslik
+
+    @property
+    def kullanici_adi(self) -> str:
+        return self.kullanici.kullanici_adi
