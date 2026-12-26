@@ -6,6 +6,16 @@ from pydantic.alias_generators import to_camel
 # Baştaki/sondaki boşlukları atar; yalnız boşluktan oluşan metni reddeder.
 Metin = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
+# ad@site.com biçimi. Adresin gerçekten var olup olmadığını denetlemez.
+Eposta = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        max_length=200,
+        pattern=r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$",
+    ),
+]
+
 
 class KamelModel(BaseModel):
     """snake_case Python alanlarını camelCase JSON'a bağlayan taban sınıf."""
@@ -15,7 +25,7 @@ class KamelModel(BaseModel):
 
 class KullaniciKayit(KamelModel):
     kullanici_adi: Metin
-    eposta: Metin
+    eposta: Eposta
     sifre: str = Field(min_length=8)
 
     @field_validator("sifre")

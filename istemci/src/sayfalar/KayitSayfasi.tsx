@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { hataMetni } from '../api';
 import { HataMesaji } from '../bilesenler/Durumlar';
 import { useOturum } from '../context/useOturum';
+import { epostaHatasi } from '../yardimcilar';
 
 export function KayitSayfasi() {
   const { kayitOl } = useOturum();
@@ -14,9 +15,11 @@ export function KayitSayfasi() {
 
   async function gonder(olay: FormEvent) {
     olay.preventDefault();
-    setHata('');
+    const sorun = epostaHatasi(eposta.trim());
+    setHata(sorun);
+    if (sorun) return;
     try {
-      await kayitOl(kullaniciAdi.trim(), eposta, sifre);
+      await kayitOl(kullaniciAdi.trim(), eposta.trim(), sifre);
       git('/');
     } catch (e) {
       setHata(hataMetni(e));
@@ -33,7 +36,17 @@ export function KayitSayfasi() {
         </label>
         <label>
           E-posta
-          <input required type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} />
+          {/* type="email" değil: tarayıcının uyarısı neyin yanlış olduğunu açıkça söylemiyor. */}
+          <input
+            required
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            aria-describedby="eposta-ipucu"
+            value={eposta}
+            onChange={(e) => setEposta(e.target.value)}
+          />
+          <small id="eposta-ipucu">Örnek: ad@gmail.com (Türkçe harf ve boşluk olmadan)</small>
         </label>
         <label>
           Şifre (en az 8 karakter)

@@ -48,6 +48,14 @@ def test_kayit_giris_ve_sifre_donmez(client):
     assert client.get("/auth/ben", headers=baslik).json()["kullaniciAdi"] == "zeynep"
 
 
+def test_gecersiz_eposta_422(client):
+    veri = {"kullaniciAdi": "zeynep", "sifre": "Parola123"}
+    for kotu in ("zeynep", "zeynep@gmail", "büşra@gmail.com", "a b@gmail.com"):
+        assert client.post("/auth/kayit", json={**veri, "eposta": kotu}).status_code == 422
+    iyi = {**veri, "eposta": " zeynep.k+1@ogr.ktu.edu.tr "}
+    assert client.post("/auth/kayit", json=iyi).json()["eposta"] == "zeynep.k+1@ogr.ktu.edu.tr"
+
+
 def test_giris_hiz_siniri_429(client):
     veri = {"username": "yok", "password": "yanlis"}
     kodlar = [client.post("/auth/token", data=veri).status_code for _ in range(6)]
