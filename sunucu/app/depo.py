@@ -3,11 +3,11 @@
 from datetime import datetime, timedelta
 
 from fastapi import Depends, HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.modeller import KitapGuncelle, KitapOlustur, NushaGuncelle
+from app.modeller import KitapGuncelle, KitapOlustur, NushaGuncelle, Uye
 from app.orm_modeller import KitapDB, KullaniciDB, NushaDB, OduncDB, RezervasyonDB
 from app.veritabani import get_db
 
@@ -122,6 +122,29 @@ class Depo:
             raise cakisma("Kitabın son nüshası silinemez")
         self.db.delete(nusha)
         self.db.commit()
+
+    # --- Üyeler ---
+
+    def uye_ara(self, q: str) -> list[Uye]:
+        # outerjoin: hiç ödüncü olmayan üye de 0 sayısıyla listede kalsın.
+        stmt = (
+            select(KullaniciDB.id, KullaniciDB.kullanici_adi, func.count(OduncDB.id))
+            .outerjoin(
+                OduncDB,
+                and_(OduncDB.kullanici_id == KullaniciDB.id, OduncDB.durum == "aktif"),
+            )
+            .where(
+                KullaniciDB.rol == "uye",
+                KullaniciDB.kullanici_adi.contains(q, autoescape=True),
+            )
+            .group_by(KullaniciDB.id)
+            .order_by(KullaniciDB.kullanici_adi)
+            .limit(10)
+        )
+        return [
+            Uye(id=id_, kullanici_adi=ad, aktif_odunc=sayi)
+            for id_, ad, sayi in self.db.execute(stmt)
+        ]
 
     # --- Ödünçler ---
 

@@ -93,3 +93,20 @@ def test_eszamanli_odunc_yalniz_biri_201(client, hesap, gorevli, kitap_ekle):
     with ThreadPoolExecutor(max_workers=2) as havuz:
         cevaplar = list(havuz.map(lambda u: odunc_ver(client, gorevli, nusha, u), uyeler))
     assert sorted(c.status_code for c in cevaplar) == [201, 409]
+
+
+def test_uye_arama_aktif_odunc_sayisini_verir(client, hesap, gorevli, kitap_ekle):
+    nushalar = kitap_ekle(nusha=2)["nushalar"]
+    ayse, _ = hesap("ayse")
+    hesap("aysenur")
+    hesap("can")
+    oduncler = [
+        client.post("/oduncler", headers=gorevli,
+                    json={"nushaId": n["id"], "kullaniciId": ayse}).json()
+        for n in nushalar
+    ]
+    client.post(f"/oduncler/{oduncler[0]['id']}/iade", headers=gorevli)  # sayılmamalı
+    sonuc = client.get("/uyeler?q=ayse", headers=gorevli).json()
+    assert [(u["kullaniciAdi"], u["aktifOdunc"]) for u in sonuc] == [("ayse", 1), ("aysenur", 0)]
+    assert set(sonuc[0]) == {"id", "kullaniciAdi", "aktifOdunc"}  # e-posta sızmaz
+    assert client.get("/uyeler?q=gorevli", headers=gorevli).json() == []

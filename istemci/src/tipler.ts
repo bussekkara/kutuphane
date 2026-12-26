@@ -7,6 +7,13 @@ export interface Kullanici {
   rol: Rol;
 }
 
+// Kütüphanecinin üye aramasından dönen kısa bilgi.
+export interface Uye {
+  id: number;
+  kullaniciAdi: string;
+  aktifOdunc: number;
+}
+
 export interface Kitap {
   id: number;
   baslik: string;

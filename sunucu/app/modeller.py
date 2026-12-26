@@ -33,6 +33,14 @@ class Kullanici(KamelModel):
     rol: Literal["uye", "kutuphaneci"]
 
 
+class Uye(KamelModel):
+    """Üye aramasının sonucu; e-posta gibi gereksiz kişisel veri dönmez."""
+
+    id: int
+    kullanici_adi: str
+    aktif_odunc: int
+
+
 class Token(BaseModel):
     """KamelModel DEĞİL: OAuth2 standardı access_token/token_type bekler."""
 

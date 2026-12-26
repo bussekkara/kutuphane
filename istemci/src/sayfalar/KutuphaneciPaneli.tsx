@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { hataMetni, istekGonder } from '../api';
 import { BilgiMesaji, HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
 import { KitapFormu, type KitapAlanlari } from '../bilesenler/KitapFormu';
+import { OduncVerFormu } from '../bilesenler/OduncVerFormu';
 import { useOturum } from '../context/useOturum';
 import { useVeri } from '../hooks/useVeri';
 import type { Nusha, Odunc } from '../tipler';
@@ -18,10 +19,7 @@ export function KutuphaneciPaneli() {
   const { token } = useOturum();
   const [parametreler, setParametreler] = useSearchParams();
   const sekme = parametreler.get('sekme') ?? 'odunc';
-  // Kitap sayfasındaki "Ödünç ver" bağlantısı barkodu adresle gönderir.
-  const [barkod, setBarkod] = useState(parametreler.get('barkod') ?? '');
   const [ara, setAra] = useState('');
-  const [uyeNo, setUyeNo] = useState('');
   const [hata, setHata] = useState('');
   const [bilgi, setBilgi] = useState('');
   const { durum, yenile } = useVeri<Odunc[]>(
@@ -35,25 +33,24 @@ export function KutuphaneciPaneli() {
     try {
       setBilgi(await islem());
       yenile();
+      return true;
     } catch (e) {
       setHata(hataMetni(e));
+      return false;
     }
   }
 
-  function oduncVer(olay: FormEvent) {
-    olay.preventDefault();
-    void calistir(async () => {
-      // API nüsha kimliği ister; görevli ise barkod okutur.
-      const nusha = await istekGonder<Nusha>(
-        `/nushalar/barkod/${encodeURIComponent(barkod.trim())}`,
-        { token },
-      );
+  function oduncVer(barkod: string, uyeId: number) {
+    return calistir(async () => {
+      // API nüsha kimliği ister; görevli ise barkodu bilir.
+      const nusha = await istekGonder<Nusha>(`/nushalar/barkod/${encodeURIComponent(barkod)}`, {
+        token,
+      });
       const odunc = await istekGonder<Odunc>('/oduncler', {
         metot: 'POST',
         token,
-        govde: { nushaId: nusha.id, kullaniciId: Number(uyeNo) },
+        govde: { nushaId: nusha.id, kullaniciId: uyeId },
       });
-      setBarkod('');
       return `${odunc.kitapBaslik}, ${odunc.kullaniciAdi} adlı üyeye verildi.`;
     });
   }
@@ -156,26 +153,8 @@ export function KutuphaneciPaneli() {
       {sekme === 'odunc' && (
         <section className="kart">
           <h2>Ödünç ver</h2>
-          <p className="soluk">
-            Barkod kitabın sayfasında (ör. KTU-004-1), üye no üyenin ekranında sağ üstte yazar.
-          </p>
-          <form className="satir" onSubmit={oduncVer}>
-            <label>
-              Barkod
-              <input required value={barkod} onChange={(e) => setBarkod(e.target.value)} />
-            </label>
-            <label>
-              Üye no
-              <input
-                required
-                type="number"
-                min={1}
-                value={uyeNo}
-                onChange={(e) => setUyeNo(e.target.value)}
-              />
-            </label>
-            <button type="submit">Ödünç ver</button>
-          </form>
+          {/* Kitap sayfasındaki "Ödünç ver" bağlantısı barkodu adresle gönderir. */}
+          <OduncVerFormu ilkBarkod={parametreler.get('barkod') ?? ''} oduncVer={oduncVer} />
         </section>
       )}
 

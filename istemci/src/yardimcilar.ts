@@ -1,3 +1,6 @@
+// Sunucudaki ODUNC_LIMITI ile aynı; asıl denetim sunucudadır.
+export const ODUNC_LIMITI = 3;
+
 const GUN_MS = 24 * 60 * 60 * 1000;
 
 export function tarihYaz(iso: string) {

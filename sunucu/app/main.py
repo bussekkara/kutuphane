@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from app import orm_modeller  # noqa: F401  (tabloların Base'e kaydolması için)
 from app.ayarlar import get_ayarlar
 from app.hata_isleyici import genel_500_isleyici
-from app.rotalar import auth, kitaplar, oduncler, rezervasyonlar
+from app.rotalar import auth, kitaplar, oduncler, rezervasyonlar, uyeler
 from app.veritabani import Base, engine
 
 
@@ -61,3 +61,4 @@ app.include_router(auth.router)
 app.include_router(kitaplar.router)
 app.include_router(oduncler.router)
 app.include_router(rezervasyonlar.router)
+app.include_router(uyeler.router)
