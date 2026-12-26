@@ -42,6 +42,22 @@ def test_kapak_adresi_istege_bagli_ve_yalniz_https(client, gorevli, kitap_ekle):
     assert client.get(adres).json()["kapakUrl"] == iyi
 
 
+def test_siradaki_barkod(client, hesap, gorevli, kitap_ekle):
+    def oneri(ek=""):
+        return client.get(f"/nushalar/siradaki-barkod{ek}", headers=gorevli).json()["barkod"]
+
+    assert oneri() == "KTU-001-1"
+    kitap = kitap_ekle(1, barkodlar=["KTU-009-1", "KTU-009-10"])
+    baska = kitap_ekle(2, barkodlar=["ozel-barkod"])  # kalıba uymayan barkod bozmaz
+    assert oneri() == "KTU-010-1"
+    assert oneri(f"?kitap_id={kitap['id']}") == "KTU-009-11"
+    assert oneri(f"?kitap_id={baska['id']}") == "KTU-010-1"
+    adres = "/nushalar/siradaki-barkod"
+    assert client.get(adres + "?kitap_id=999", headers=gorevli).status_code == 404
+    assert client.get(adres).status_code == 401
+    assert client.get(adres, headers=hesap("ayse")[1]).status_code == 403
+
+
 def test_odunc_gecmisi_olan_kitap_silinemez(client, hesap, gorevli, kitap_ekle):
     kitap = kitap_ekle()
     ayse, _ = hesap("ayse")

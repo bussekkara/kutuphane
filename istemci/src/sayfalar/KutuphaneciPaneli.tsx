@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { hataMetni, istekGonder } from '../api';
 import { BilgiMesaji, HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
-import { KitapFormu, type KitapAlanlari } from '../bilesenler/KitapFormu';
+import { BOS_KITAP, KitapFormu, type KitapAlanlari } from '../bilesenler/KitapFormu';
 import { OduncVerFormu } from '../bilesenler/OduncVerFormu';
 import { useOturum } from '../context/useOturum';
 import { useVeri } from '../hooks/useVeri';
@@ -26,6 +26,13 @@ export function KutuphaneciPaneli() {
     (signal) => istekGonder('/oduncler', { token, signal }),
     [token],
   );
+
+  const { durum: barkodDurumu, yenile: barkodYenile } = useVeri<{ barkod: string }>(
+    (signal) => istekGonder('/nushalar/siradaki-barkod', { token, signal }),
+    [token],
+  );
+  // Öneri alınamazsa kutu boş gelir, kütüphaneci kendi yazar.
+  const siradakiBarkod = barkodDurumu.tur === 'basarili' ? barkodDurumu.veri.barkod : '';
 
   async function calistir(islem: () => Promise<string>) {
     setHata('');
@@ -73,7 +80,8 @@ export function KutuphaneciPaneli() {
         barkodlar: [ilkBarkod],
       },
     });
-    setBilgi('Kitap eklendi.');
+    setBilgi(`${a.baslik} eklendi. Barkodu: ${ilkBarkod}`);
+    barkodYenile();
   }
 
   const aktifler = durum.tur === 'basarili' ? durum.veri.filter((o) => o.durum === 'aktif') : [];
@@ -161,7 +169,14 @@ export function KutuphaneciPaneli() {
       {sekme === 'kitap' && (
         <section className="kart">
           <h2>Yeni kitap ekle</h2>
-          <KitapFormu barkodIste dugme="Kitap ekle" kaydet={kitapEkle} />
+          {/* key: yeni öneri gelince form onunla baştan açılır. */}
+          <KitapFormu
+            key={siradakiBarkod}
+            barkodIste
+            ilk={{ ...BOS_KITAP, barkod: siradakiBarkod }}
+            dugme="Kitap ekle"
+            kaydet={kitapEkle}
+          />
         </section>
       )}
 

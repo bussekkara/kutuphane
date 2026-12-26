@@ -1,5 +1,6 @@
 """Veri erişimi ve iş kuralları. Her yazma metodu TEK commit ile biter."""
 
+import re
 from datetime import datetime, timedelta
 
 from fastapi import Depends, HTTPException
@@ -15,6 +16,8 @@ ODUNC_SURESI_GUN = 14
 UZATMA_GUN = 7
 ODUNC_LIMITI = 3
 AKTIF_REZERVASYON = ("bekliyor", "hazir")
+# KTU-<kitap no>-<nüsha no>, ör. KTU-013-2
+BARKOD_KALIBI = re.compile(r"KTU-([0-9]+)-([0-9]+)")
 
 
 def cakisma(mesaj: str) -> HTTPException:
@@ -86,6 +89,21 @@ class Depo:
             raise cakisma("Ödünç geçmişi olan kitap silinemez")
         self.db.delete(kitap)
         self.db.commit()
+
+    def siradaki_barkod(self, kitap_id: int | None) -> str:
+        """Boş bir barkod ÖNERİR; ayırmaz. Tekrarı yine UNIQUE kısıtı engeller."""
+        kaliplar = [
+            (int(e[1]), int(e[2]), nusha_kitap_id)
+            for barkod, nusha_kitap_id in self.db.execute(select(NushaDB.barkod, NushaDB.kitap_id))
+            if (e := BARKOD_KALIBI.fullmatch(barkod))
+        ]
+        if kitap_id is not None:
+            self.kitap_getir(kitap_id)  # kitap yoksa 404
+            kitap_no = next((k for k, _, sahibi in kaliplar if sahibi == kitap_id), None)
+            if kitap_no is not None:
+                son = max(n for k, n, _ in kaliplar if k == kitap_no)
+                return f"KTU-{kitap_no:03d}-{son + 1}"
+        return f"KTU-{max((k for k, _, _ in kaliplar), default=0) + 1:03d}-1"
 
     def nusha_ekle(self, kitap_id: int, barkod: str) -> NushaDB:
         kitap = self.kitap_getir(kitap_id)

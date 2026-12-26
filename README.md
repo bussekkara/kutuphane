@@ -55,7 +55,7 @@ Girişte e-posta değil, kullanıcı adı yazılır. Örnek veride 9 türde 49 k
 | GET | /kitaplar (kategori, q, sayfa, boyut), /kitaplar/kategoriler, /kitaplar/{id} | Herkes |
 | POST, PUT, DELETE | /kitaplar, /kitaplar/{id} | Kütüphaneci |
 | POST | /kitaplar/{id}/nushalar | Kütüphaneci |
-| GET | /nushalar/barkod/{barkod} | Kütüphaneci |
+| GET | /nushalar/barkod/{barkod}, /nushalar/siradaki-barkod (kitap_id) | Kütüphaneci |
 | PUT, DELETE | /nushalar/{id} | Kütüphaneci |
 | GET, POST | /oduncler (gecikmis) | Kütüphaneci |
 | POST | /oduncler/{id}/iade | Kütüphaneci |

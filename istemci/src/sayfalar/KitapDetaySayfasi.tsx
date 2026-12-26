@@ -23,17 +23,27 @@ export function KitapDetaySayfasi() {
   const { kullanici, token } = useOturum();
   const [hata, setHata] = useState('');
   const [bilgi, setBilgi] = useState('');
-  const [barkod, setBarkod] = useState('');
+  // null: kütüphaneci dokunmadı, önerilen barkod görünür.
+  const [barkod, setBarkod] = useState<string | null>(null);
   const rezervasyonlar = useRezervasyonlarim();
   const { durum, yenile } = useVeri<KitapDetay>(
     (signal) => istekGonder(`/kitaplar/${id}`, { signal }),
     [id],
   );
 
+  const gorevli = kullanici?.rol === 'kutuphaneci';
+  const { durum: oneri, yenile: oneriYenile } = useVeri<{ barkod: string }>(
+    (signal) =>
+      gorevli
+        ? istekGonder(`/nushalar/siradaki-barkod?kitap_id=${id}`, { token, signal })
+        : Promise.resolve({ barkod: '' }),
+    [id, gorevli, token],
+  );
+  const yeniBarkod = barkod ?? (oneri.tur === 'basarili' ? oneri.veri.barkod : '');
+
   if (durum.tur === 'yukleniyor') return <Yukleniyor />;
   if (durum.tur === 'hata') return <HataMesaji mesaj={durum.mesaj} />;
   const kitap = durum.veri;
-  const gorevli = kullanici?.rol === 'kutuphaneci';
 
   async function calistir(islem: () => Promise<unknown>, mesaj: string) {
     setHata('');
@@ -42,6 +52,7 @@ export function KitapDetaySayfasi() {
       await islem();
       setBilgi(mesaj);
       yenile();
+      oneriYenile();
     } catch (e) {
       setHata(hataMetni(e));
     }
@@ -187,15 +198,15 @@ export function KitapDetaySayfasi() {
                 await istekGonder(`/kitaplar/${id}/nushalar`, {
                   metot: 'POST',
                   token,
-                  govde: { barkod },
+                  govde: { barkod: yeniBarkod },
                 });
-                setBarkod('');
+                setBarkod(null);
               }, 'Nüsha eklendi.');
             }}
           >
             <label>
               Barkod
-              <input required value={barkod} onChange={(e) => setBarkod(e.target.value)} />
+              <input required value={yeniBarkod} onChange={(e) => setBarkod(e.target.value)} />
             </label>
             <button type="submit">Ekle</button>
           </form>

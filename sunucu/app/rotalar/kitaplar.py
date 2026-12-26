@@ -10,6 +10,7 @@ from app.modeller import (
     Nusha,
     NushaGuncelle,
     NushaOlustur,
+    SiradakiBarkod,
 )
 
 router = APIRouter(tags=["kitaplar"])
@@ -63,6 +64,11 @@ def nusha_olustur(kitap_id: int, veri: NushaOlustur, depo: Depo = Depends(get_de
 @router.get("/nushalar/barkod/{barkod}", response_model=Nusha, dependencies=YETKI)
 def nusha_barkodla(barkod: str, depo: Depo = Depends(get_depo)):
     return depo.nusha_barkodla(barkod)
+
+
+@router.get("/nushalar/siradaki-barkod", response_model=SiradakiBarkod, dependencies=YETKI)
+def siradaki_barkod(kitap_id: int | None = None, depo: Depo = Depends(get_depo)):
+    return SiradakiBarkod(barkod=depo.siradaki_barkod(kitap_id))
 
 
 @router.put("/nushalar/{nusha_id}", response_model=Nusha, dependencies=YETKI)

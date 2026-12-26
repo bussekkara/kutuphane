@@ -72,6 +72,10 @@ class NushaOlustur(KamelModel):
     barkod: Metin
 
 
+class SiradakiBarkod(KamelModel):
+    barkod: str
+
+
 class NushaGuncelle(KamelModel):
     barkod: Metin
     durum: Literal["rafta", "kayip"]

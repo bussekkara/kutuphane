@@ -12,7 +12,7 @@ export interface KitapAlanlari {
   barkod: string;
 }
 
-const BOS: KitapAlanlari = {
+export const BOS_KITAP: KitapAlanlari = {
   baslik: '', yazar: '', isbn: '', yayinYili: '', kategori: '', kapakUrl: '', barkod: '',
 };
 
@@ -38,7 +38,7 @@ interface KitapFormuProps {
   kaydet: (alanlar: KitapAlanlari) => Promise<void>;
 }
 
-export function KitapFormu({ ilk = BOS, barkodIste = false, dugme, kaydet }: KitapFormuProps) {
+export function KitapFormu({ ilk = BOS_KITAP, barkodIste = false, dugme, kaydet }: KitapFormuProps) {
   const [alanlar, setAlanlar] = useState(ilk);
   const [hata, setHata] = useState('');
 
