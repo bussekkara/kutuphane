@@ -98,6 +98,7 @@ form.arama button { background: var(--amber); border-color: var(--amber); color:
 /* --- Kitap kapakları --- */
 .kapak { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 2 / 3; padding: 0.75rem 0.5rem 0.75rem 0.9rem; border-radius: 4px 8px 8px 4px; border-left: 6px solid rgb(0 0 0 / 25%); color: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / 25%); overflow: hidden; }
 .kapak img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: inherit; }
+.kapak img.gizli { opacity: 0; }
 .kapak-baslik { font-family: Georgia, serif; font-weight: 700; font-size: 0.72rem; line-height: 1.2; overflow-wrap: break-word; }
 .kapak-yazar { font-size: 0.62rem; line-height: 1.2; overflow-wrap: break-word; }
 .bordo { background: #7b2335; }

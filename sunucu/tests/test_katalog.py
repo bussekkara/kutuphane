@@ -29,17 +29,17 @@ def test_tekrarlanan_isbn_409(client, gorevli, kitap_ekle):
     assert client.post("/kitaplar", json=govde, headers=gorevli).status_code == 409
 
 
-def test_kapak_adresi_istege_bagli_ve_yalniz_https(client, gorevli, kitap_ekle):
+def test_kapak_adresi_istege_bagli_ve_denetlenir(client, gorevli, kitap_ekle):
     kitap = kitap_ekle()
     assert kitap["kapakUrl"] is None
     adres = f"/kitaplar/{kitap['id']}"
     govde = {"baslik": "A", "yazar": "B", "isbn": "1", "yayinYili": 2000, "kategori": "C"}
-    for kotu in ("javascript:alert(1)", "http://ornek.com/a.jpg"):
+    for kotu in ("javascript:alert(1)", "http://ornek.com/a.jpg", "/kapaklar/../a.jpg"):
         cevap = client.put(adres, json={**govde, "kapakUrl": kotu}, headers=gorevli)
         assert cevap.status_code == 422
-    iyi = "https://ornek.com/a.jpg"
-    assert client.put(adres, json={**govde, "kapakUrl": iyi}, headers=gorevli).status_code == 200
-    assert client.get(adres).json()["kapakUrl"] == iyi
+    for iyi in ("https://ornek.com/a.jpg", "/kapaklar/123.jpg"):
+        cevap = client.put(adres, json={**govde, "kapakUrl": iyi}, headers=gorevli)
+        assert cevap.json()["kapakUrl"] == iyi
 
 
 def test_siradaki_barkod(client, hesap, gorevli, kitap_ekle):

@@ -26,11 +26,6 @@ const ETIKETLER: [keyof KitapAlanlari, string][] = [
   ['barkod', 'İlk nüshanın barkodu'],
 ];
 
-const GIRDI_TURU: Partial<Record<keyof KitapAlanlari, string>> = {
-  yayinYili: 'number',
-  kapakUrl: 'url',
-};
-
 interface KitapFormuProps {
   ilk?: KitapAlanlari;
   barkodIste?: boolean;
@@ -59,8 +54,10 @@ export function KitapFormu({ ilk = BOS_KITAP, barkodIste = false, dugme, kaydet 
         <label key={ad}>
           {etiket}
           <input
-            type={GIRDI_TURU[ad] ?? 'text'}
+            type={ad === 'yayinYili' ? 'number' : 'text'}
             required={ad !== 'kapakUrl'}
+            pattern={ad === 'kapakUrl' ? '(https://|/kapaklar/).+' : undefined}
+            title={ad === 'kapakUrl' ? 'https:// ile başlayan resim adresi' : undefined}
             value={alanlar[ad]}
             onChange={(e) => setAlanlar({ ...alanlar, [ad]: e.target.value })}
           />

@@ -87,8 +87,9 @@ Girişte e-posta değil, kullanıcı adı yazılır. Örnek veride 9 türde 49 k
 ## Kaynaklar ve YZ kullanımı
 
 **Kaynaklar:** IST4017 ders notları ve slaytları (Doç. Dr. Tolga Berber), IST4017 dönem projeleri dokümanı.
-Kitap kapakları [Open Library](https://openlibrary.org/dev/docs/api/covers) üzerinden bağlantıyla gösterilir;
-dosyalar depoda tutulmaz. Kapak yoksa ya da internet kesikse türün renginde yazılı kapak görünür.
+Kitap kapakları [Open Library](https://openlibrary.org/dev/docs/api/covers) sitesinden indirildi
+(`istemci/public/kapaklar`, dosya adı oradaki kapak numarası); hakları yayınevlerine aittir, yalnız ders
+projesi için kullanılır. Kapağı olmayan kitapta türün renginde yazılı kapak görünür.
 
 **YZ kullanımı:** Kod, testler ve bu README Claude (Anthropic) ile yazıldı.
 

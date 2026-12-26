@@ -64,8 +64,11 @@ class KitapGuncelle(KamelModel):
     isbn: Metin
     yayin_yili: int = Field(ge=1450, le=2100)
     kategori: Metin
-    # İsteğe bağlı; yalnız https kabul edilir (javascript: gibi adresler reddedilir).
-    kapak_url: str | None = Field(default=None, max_length=500, pattern=r"^https://\S+$")
+    # İsteğe bağlı: https adresi ya da istemcideki /kapaklar klasöründen bir dosya.
+    # javascript: gibi adresler reddedilir.
+    kapak_url: str | None = Field(
+        default=None, max_length=500, pattern=r"^(https://\S+|/kapaklar/[A-Za-z0-9_-]+\.jpg)$"
+    )
 
 
 class KitapOlustur(KitapGuncelle):

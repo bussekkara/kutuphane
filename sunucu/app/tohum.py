@@ -17,8 +17,9 @@ HESAPLAR = [
     ("zeynep", "Uye12345", "uye"),
 ]
 
-# Kapaklar Open Library'den gelir; listede yalnız kapak numarası tutulur.
-KAPAK_ADRESI = "https://covers.openlibrary.org/b/id/{}-L.jpg"
+# Kapaklar Open Library'den indirildi; dosya adı oradaki kapak numarasıdır.
+# Dosyalar istemci/public/kapaklar içindedir.
+KAPAK_ADRESI = "/kapaklar/{}.jpg"
 
 # (başlık, yazar, yıl, tür, nüsha sayısı, kapak no)
 KITAPLAR = [
