@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router';
 import { hataMetni } from '../api';
 import { HataMesaji } from '../bilesenler/Durumlar';
 import { useOturum } from '../context/useOturum';
+import { useBaslik } from '../hooks/useBaslik';
 import { epostaHatasi } from '../yardimcilar';
 
 export function KayitSayfasi() {
+  useBaslik('Üye ol');
   const { kayitOl } = useOturum();
   const git = useNavigate();
   const [kullaniciAdi, setKullaniciAdi] = useState('');

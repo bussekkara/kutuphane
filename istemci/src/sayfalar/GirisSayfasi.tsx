@@ -3,8 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { hataMetni } from '../api';
 import { HataMesaji } from '../bilesenler/Durumlar';
 import { useOturum } from '../context/useOturum';
+import { useBaslik } from '../hooks/useBaslik';
 
 export function GirisSayfasi() {
+  useBaslik('Giriş yap');
   const { girisYap } = useOturum();
   const git = useNavigate();
   const konum = useLocation();

@@ -7,6 +7,7 @@ import { KitapKapagi } from '../bilesenler/KitapKapagi';
 import { RafEtiketi } from '../bilesenler/RafEtiketi';
 import { RezervasyonKutusu } from '../bilesenler/RezervasyonKutusu';
 import { useOturum } from '../context/useOturum';
+import { useBaslik } from '../hooks/useBaslik';
 import { useRezervasyonlarim } from '../hooks/useRezervasyonlarim';
 import { useVeri } from '../hooks/useVeri';
 import type { KitapDetay } from '../tipler';
@@ -33,6 +34,8 @@ export function KitapDetaySayfasi() {
     (signal) => istekGonder(`/kitaplar/${id}`, { signal }),
     [id],
   );
+
+  useBaslik(durum.tur === 'basarili' ? durum.veri.baslik : 'Kitap');
 
   const gorevli = kullanici?.rol === 'kutuphaneci';
   const { durum: oneri, yenile: oneriYenile } = useVeri<{ barkod: string }>(

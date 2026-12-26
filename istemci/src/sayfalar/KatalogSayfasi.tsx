@@ -5,6 +5,7 @@ import { HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
 import { KitapKapagi } from '../bilesenler/KitapKapagi';
 import { RafEtiketi } from '../bilesenler/RafEtiketi';
 import { RezervasyonKutusu } from '../bilesenler/RezervasyonKutusu';
+import { useBaslik } from '../hooks/useBaslik';
 import { useRezervasyonlarim } from '../hooks/useRezervasyonlarim';
 import { useVeri } from '../hooks/useVeri';
 import type { Kitap } from '../tipler';
@@ -18,6 +19,7 @@ export function KatalogSayfasi() {
   const q = parametreler.get('q') ?? '';
   const sayfa = Math.max(1, Number(parametreler.get('sayfa')) || 1);
   const { search } = useLocation();
+  useBaslik(q ? `“${q}” araması` : kategori || 'Katalog');
   const [arama, setArama] = useState(q);
 
   const rezervasyonlar = useRezervasyonlarim();

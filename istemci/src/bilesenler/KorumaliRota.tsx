@@ -1,8 +1,14 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { useOturum } from '../context/useOturum';
+import { useBaslik } from '../hooks/useBaslik';
 import type { Rol } from '../tipler';
-import { Yukleniyor } from './Durumlar';
+import { HataMesaji, Yukleniyor } from './Durumlar';
+
+function YetkiYok() {
+  useBaslik('Yetkiniz yok');
+  return <HataMesaji mesaj="Bu sayfaya erişim yetkiniz yok." />;
+}
 
 export function KorumaliRota({ rol, children }: { rol: Rol; children: ReactNode }) {
   const { kullanici, yukleniyor } = useOturum();
@@ -10,6 +16,6 @@ export function KorumaliRota({ rol, children }: { rol: Rol; children: ReactNode 
 
   if (yukleniyor) return <Yukleniyor />;
   if (!kullanici) return <Navigate to="/giris" state={{ onceki: konum.pathname }} replace />;
-  if (kullanici.rol !== rol) return <p className="bildirim hata" role="alert">Bu sayfaya erişim yetkiniz yok.</p>;
+  if (kullanici.rol !== rol) return <YetkiYok />;
   return children;
 }

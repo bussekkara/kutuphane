@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { hataMetni, istekGonder } from '../api';
 import { BilgiMesaji, HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
 import { useOturum } from '../context/useOturum';
+import { useBaslik } from '../hooks/useBaslik';
 import { useRezervasyonlarim } from '../hooks/useRezervasyonlarim';
 import { useVeri } from '../hooks/useVeri';
 import type { Odunc } from '../tipler';
@@ -18,6 +19,7 @@ const REZERVASYON_DURUMU = {
 };
 
 export function HesabimSayfasi() {
+  useBaslik('Rezervasyon ve ödünçlerim');
   const { token } = useOturum();
   const [hata, setHata] = useState('');
   const [bilgi, setBilgi] = useState('');

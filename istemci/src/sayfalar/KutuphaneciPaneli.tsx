@@ -5,6 +5,7 @@ import { BilgiMesaji, HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
 import { BOS_KITAP, KitapFormu, type KitapAlanlari } from '../bilesenler/KitapFormu';
 import { OduncVerFormu } from '../bilesenler/OduncVerFormu';
 import { useOturum } from '../context/useOturum';
+import { useBaslik } from '../hooks/useBaslik';
 import { useVeri } from '../hooks/useVeri';
 import type { Nusha, Odunc } from '../tipler';
 import { gecikmisMi, tarihYaz } from '../yardimcilar';
@@ -16,6 +17,7 @@ const SEKMELER = [
 ];
 
 export function KutuphaneciPaneli() {
+  useBaslik('Yönetim paneli');
   const { token } = useOturum();
   const [parametreler, setParametreler] = useSearchParams();
   const sekme = parametreler.get('sekme') ?? 'odunc';
