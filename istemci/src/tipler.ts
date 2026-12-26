@@ -14,6 +14,7 @@ export interface Kitap {
   isbn: string;
   yayinYili: number;
   kategori: string;
+  kapakUrl: string | null;
   raftaSayisi: number;
 }
 

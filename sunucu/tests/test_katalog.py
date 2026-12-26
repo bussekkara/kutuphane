@@ -29,6 +29,19 @@ def test_tekrarlanan_isbn_409(client, gorevli, kitap_ekle):
     assert client.post("/kitaplar", json=govde, headers=gorevli).status_code == 409
 
 
+def test_kapak_adresi_istege_bagli_ve_yalniz_https(client, gorevli, kitap_ekle):
+    kitap = kitap_ekle()
+    assert kitap["kapakUrl"] is None
+    adres = f"/kitaplar/{kitap['id']}"
+    govde = {"baslik": "A", "yazar": "B", "isbn": "1", "yayinYili": 2000, "kategori": "C"}
+    for kotu in ("javascript:alert(1)", "http://ornek.com/a.jpg"):
+        cevap = client.put(adres, json={**govde, "kapakUrl": kotu}, headers=gorevli)
+        assert cevap.status_code == 422
+    iyi = "https://ornek.com/a.jpg"
+    assert client.put(adres, json={**govde, "kapakUrl": iyi}, headers=gorevli).status_code == 200
+    assert client.get(adres).json()["kapakUrl"] == iyi
+
+
 def test_odunc_gecmisi_olan_kitap_silinemez(client, hesap, gorevli, kitap_ekle):
     kitap = kitap_ekle()
     ayse, _ = hesap("ayse")

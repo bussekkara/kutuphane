@@ -8,11 +8,12 @@ export interface KitapAlanlari {
   isbn: string;
   yayinYili: string;
   kategori: string;
+  kapakUrl: string;
   barkod: string;
 }
 
 const BOS: KitapAlanlari = {
-  baslik: '', yazar: '', isbn: '', yayinYili: '', kategori: '', barkod: '',
+  baslik: '', yazar: '', isbn: '', yayinYili: '', kategori: '', kapakUrl: '', barkod: '',
 };
 
 const ETIKETLER: [keyof KitapAlanlari, string][] = [
@@ -21,8 +22,14 @@ const ETIKETLER: [keyof KitapAlanlari, string][] = [
   ['isbn', 'ISBN'],
   ['yayinYili', 'Yayın yılı'],
   ['kategori', 'Kategori'],
+  ['kapakUrl', 'Kapak resmi adresi (isteğe bağlı, https://...)'],
   ['barkod', 'İlk nüshanın barkodu'],
 ];
+
+const GIRDI_TURU: Partial<Record<keyof KitapAlanlari, string>> = {
+  yayinYili: 'number',
+  kapakUrl: 'url',
+};
 
 interface KitapFormuProps {
   ilk?: KitapAlanlari;
@@ -52,8 +59,8 @@ export function KitapFormu({ ilk = BOS, barkodIste = false, dugme, kaydet }: Kit
         <label key={ad}>
           {etiket}
           <input
-            type={ad === 'yayinYili' ? 'number' : 'text'}
-            required
+            type={GIRDI_TURU[ad] ?? 'text'}
+            required={ad !== 'kapakUrl'}
             value={alanlar[ad]}
             onChange={(e) => setAlanlar({ ...alanlar, [ad]: e.target.value })}
           />

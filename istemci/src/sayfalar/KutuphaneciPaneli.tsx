@@ -69,7 +69,12 @@ export function KutuphaneciPaneli() {
     await istekGonder('/kitaplar', {
       metot: 'POST',
       token,
-      govde: { ...a, yayinYili: Number(a.yayinYili), barkodlar: [ilkBarkod] },
+      govde: {
+        ...a,
+        yayinYili: Number(a.yayinYili),
+        kapakUrl: a.kapakUrl.trim() || null,
+        barkodlar: [ilkBarkod],
+      },
     });
     setBilgi('Kitap eklendi.');
   }

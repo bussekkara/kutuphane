@@ -24,6 +24,7 @@ class KitapDB(Base):
     isbn: Mapped[str] = mapped_column(unique=True)
     yayin_yili: Mapped[int]
     kategori: Mapped[str]
+    kapak_url: Mapped[str | None]
 
     nushalar: Mapped[list["NushaDB"]] = relationship(
         back_populates="kitap", cascade="all, delete-orphan"

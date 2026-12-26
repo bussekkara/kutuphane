@@ -51,7 +51,11 @@ export function KitapDetaySayfasi() {
     await istekGonder(`/kitaplar/${id}`, {
       metot: 'PUT',
       token,
-      govde: { ...a, yayinYili: Number(a.yayinYili) },
+      govde: {
+        ...a,
+        yayinYili: Number(a.yayinYili),
+        kapakUrl: a.kapakUrl.trim() || null,
+      },
     });
     setBilgi('Kitap güncellendi.');
     yenile();
@@ -201,7 +205,12 @@ export function KitapDetaySayfasi() {
             key={kitap.id}
             dugme="Kaydet"
             kaydet={guncelle}
-            ilk={{ ...kitap, yayinYili: String(kitap.yayinYili), barkod: '' }}
+            ilk={{
+              ...kitap,
+              yayinYili: String(kitap.yayinYili),
+              kapakUrl: kitap.kapakUrl ?? '',
+              barkod: '',
+            }}
           />
           <button className="tehlike" onClick={sil}>
             Kitabı sil
