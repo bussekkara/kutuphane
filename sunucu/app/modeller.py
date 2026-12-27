@@ -136,6 +136,9 @@ class Rezervasyon(KamelModel):
     id: int
     kitap_id: int
     kitap_baslik: str
+    yazar: str
+    kategori: str
+    kapak_url: str | None
     kullanici_adi: str
     olusturma_zamani: str
     durum: Literal["bekliyor", "hazir", "iptal", "tamamlandi"]

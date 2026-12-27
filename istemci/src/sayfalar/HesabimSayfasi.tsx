@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { hataMetni, istekGonder } from '../api';
 import { BilgiMesaji, HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
+import { KitapKapagi } from '../bilesenler/KitapKapagi';
+import { RezervasyonAsamalari } from '../bilesenler/RezervasyonAsamalari';
 import { useOturum } from '../context/useOturum';
 import { useBaslik } from '../hooks/useBaslik';
 import { useRezervasyonlarim } from '../hooks/useRezervasyonlarim';
@@ -12,10 +14,10 @@ import { gecikmisMi, kalanGun, tarihYaz } from '../yardimcilar';
 const ODUNC_LIMITI = 3;
 
 const REZERVASYON_DURUMU = {
-  bekliyor: { ad: 'Sırada', renk: 'turuncu' },
-  hazir: { ad: 'Hazır, teslim alabilirsin', renk: 'yesil' },
-  iptal: { ad: 'İptal edildi', renk: '' },
-  tamamlandi: { ad: 'Teslim alındı', renk: '' },
+  bekliyor: 'sırada',
+  hazir: 'hazır',
+  iptal: 'iptal edildi',
+  tamamlandi: 'teslim alındı',
 };
 
 export function HesabimSayfasi() {
@@ -73,16 +75,22 @@ export function HesabimSayfasi() {
       )}
       <ul className="liste">
         {surenler.map((rez) => (
-          <li key={rez.id} className="kart">
+          <li key={rez.id} className={`kart rez-kart ${rez.durum}`}>
+            <KitapKapagi {...rez} baslik={rez.kitapBaslik} />
             <div>
               <h3>
                 <Link to={`/kitaplar/${rez.kitapId}`}>{rez.kitapBaslik}</Link>
               </h3>
-              <p className="soluk">Rezerve edildi: {tarihYaz(rez.olusturmaZamani)}</p>
+              <p className="soluk">
+                {rez.yazar} · {tarihYaz(rez.olusturmaZamani)} tarihinde rezerve ettin
+              </p>
+              <RezervasyonAsamalari hazir={rez.durum === 'hazir'} />
+              <p className="rez-mesaj">
+                {rez.durum === 'hazir'
+                  ? 'Kitabın hazır! Kütüphaneye gelip teslim alabilirsin.'
+                  : 'Kitap iade edilip sıra sana gelince burada “Hazır” yazacak.'}
+              </p>
             </div>
-            <span className={`etiket ${REZERVASYON_DURUMU[rez.durum].renk}`}>
-              {REZERVASYON_DURUMU[rez.durum].ad}
-            </span>
             <button className="tehlike" onClick={() => iptalEt(rez.id, rez.kitapBaslik)}>
               Rezervasyonu iptal et
             </button>
@@ -137,7 +145,7 @@ export function HesabimSayfasi() {
           ))}
           {kapananlar.map((rez) => (
             <li key={`r${rez.id}`}>
-              {rez.kitapBaslik}: rezervasyon, {REZERVASYON_DURUMU[rez.durum].ad.toLocaleLowerCase('tr')}
+              {rez.kitapBaslik}: rezervasyon, {REZERVASYON_DURUMU[rez.durum]}
             </li>
           ))}
         </ul>

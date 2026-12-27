@@ -54,6 +54,9 @@ export interface Rezervasyon {
   id: number;
   kitapId: number;
   kitapBaslik: string;
+  yazar: string;
+  kategori: string;
+  kapakUrl: string | null;
   kullaniciAdi: string;
   olusturmaZamani: string;
   durum: 'bekliyor' | 'hazir' | 'iptal' | 'tamamlandi';

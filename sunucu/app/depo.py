@@ -319,6 +319,7 @@ class Depo:
     def rezervasyonlarim(self, kullanici_id: int) -> list[RezervasyonDB]:
         stmt = (
             select(RezervasyonDB)
+            .options(selectinload(RezervasyonDB.kitap), selectinload(RezervasyonDB.kullanici))
             .where(RezervasyonDB.kullanici_id == kullanici_id)
             .order_by(RezervasyonDB.olusturma_zamani.desc())
         )

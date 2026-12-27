@@ -48,7 +48,7 @@ export function RezervasyonKutusu({ kitap, rezervasyon, degisti }: RezervasyonKu
   if (rezervasyon) {
     icerik = (
       <>
-        <p className="rez-not">
+        <p className={`rez-not ${rezervasyon.durum}`}>
           {rezervasyon.durum === 'hazir'
             ? '✓ Kitap hazır, kütüphaneden alabilirsin.'
             : '✓ Rezerve ettin, sıradasın.'}

@@ -105,5 +105,17 @@ class RezervasyonDB(Base):
         return self.kitap.baslik
 
     @property
+    def yazar(self) -> str:
+        return self.kitap.yazar
+
+    @property
+    def kategori(self) -> str:
+        return self.kitap.kategori
+
+    @property
+    def kapak_url(self) -> str | None:
+        return self.kitap.kapak_url
+
+    @property
     def kullanici_adi(self) -> str:
         return self.kullanici.kullanici_adi

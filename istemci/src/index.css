@@ -93,6 +93,9 @@ form.arama button { background: var(--amber); border-color: var(--amber); color:
 .rezervasyon { margin-top: auto; padding-top: 0.5rem; }
 .rezervasyon button, .rezervasyon .dugme { width: 100%; }
 .rez-not { font-size: 0.9rem; color: var(--soluk); }
+.rez-not.bekliyor, .rez-not.hazir { padding: 0.4rem 0.6rem; border-radius: 8px; font-weight: 600; }
+.rez-not.bekliyor { background: #ffe9c7; color: #7a4100; }
+.rez-not.hazir { background: #dcf2e3; color: #14592d; }
 .sayfalar { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
 
 /* --- Kitap kapakları --- */
@@ -122,6 +125,21 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.25rem; }
 dt { color: var(--soluk); }
 dd { margin: 0; font-weight: 600; }
 
+/* --- Rezervasyonlarım: kapaklı kart ve aşama çizgisi --- */
+.rez-kart { border-left: 5px solid var(--amber); }
+.rez-kart.hazir { border-left-color: #2b7a45; background: #f3fbf5; }
+.liste .rez-kart > .kapak { flex: 0 0 5rem; align-self: flex-start; }
+.rez-kart .rez-mesaj { font-size: 0.95rem; }
+.rez-kart.hazir .rez-mesaj { color: #14592d; font-weight: 700; }
+.asamalar { display: flex; max-width: 26rem; margin: 0.9rem 0 0.6rem; padding: 0; list-style: none; font-size: 0.85rem; color: var(--soluk); }
+.asamalar li { position: relative; flex: 1; text-align: center; }
+.asamalar li::before { content: ''; position: relative; z-index: 1; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin: 0 auto 0.25rem; border: 2px solid #b9c0c8; border-radius: 50%; background: #fff; color: #fff; font-weight: 700; line-height: 1; }
+.asamalar li + li::after { content: ''; position: absolute; top: 0.7rem; right: 50%; width: 100%; height: 2px; background: #b9c0c8; }
+.asamalar .gecildi::before { content: '✓' / ''; background: #2b7a45; border-color: #2b7a45; }
+.asamalar .gecildi + li::after { background: #2b7a45; }
+.asamalar [aria-current] { color: var(--yazi); font-weight: 700; }
+.asamalar [aria-current]:not(.gecildi)::before { background: var(--amber); border-color: var(--amber); }
+
 /* --- Listeler, özet ve tablolar --- */
 .liste { padding: 0; list-style: none; }
 .liste .kart { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 0.75rem; }
@@ -142,5 +160,7 @@ th { background: #eceff2; }
   .karsilama h1 { font-size: 1.5rem; }
   .kitaplar { grid-template-columns: 1fr; }
   .detay { flex-direction: column; }
+  .liste .rez-kart > div:not(.kapak) { flex-basis: 10rem; }
+  .rez-kart button { width: 100%; }
   .bosluk { flex-basis: 100%; height: 0; }
 }

@@ -60,7 +60,11 @@ def test_rezervasyon_akisi(client, hesap, gorevli, kitap_ekle):
     assert client.post("/rezervasyonlar", json=istek, headers=ayse).status_code == 201
     assert client.post("/rezervasyonlar", json=istek, headers=ayse).status_code == 409
     client.post(f"/oduncler/{odunc['id']}/iade", headers=gorevli)
-    assert client.get("/rezervasyonlar/benim", headers=ayse).json()[0]["durum"] == "hazir"
+    rezervasyon = client.get("/rezervasyonlar/benim", headers=ayse).json()[0]
+    assert rezervasyon["durum"] == "hazir"
+    # Sayfadaki kapak için kitabın bilgileri de gelir.
+    assert (rezervasyon["yazar"], rezervasyon["kategori"]) == ("Yazar", "Roman")
+    assert rezervasyon["kapakUrl"] is None
 
 
 def test_kutuphaneci_suren_rezervasyonlari_gorur(client, hesap, gorevli, kitap_ekle):
