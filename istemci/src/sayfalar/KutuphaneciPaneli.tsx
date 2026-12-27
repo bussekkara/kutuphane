@@ -4,12 +4,13 @@ import { hataMetni, istekGonder } from '../api';
 import { BilgiMesaji, HataMesaji, Yukleniyor } from '../bilesenler/Durumlar';
 import { BOS_KITAP, KitapFormu, type KitapAlanlari } from '../bilesenler/KitapFormu';
 import { OduncVerFormu } from '../bilesenler/OduncVerFormu';
+import { PanelOzeti } from '../bilesenler/PanelOzeti';
 import { RezervasyonListesi } from '../bilesenler/RezervasyonListesi';
 import { useOturum } from '../context/useOturum';
 import { useBaslik } from '../hooks/useBaslik';
 import { useVeri } from '../hooks/useVeri';
-import type { Nusha, Odunc } from '../tipler';
-import { gecikmisMi, tarihYaz } from '../yardimcilar';
+import type { Nusha, Odunc, Rezervasyon } from '../tipler';
+import { gecikmisMi, kalanGun, tarihYaz } from '../yardimcilar';
 
 const SEKMELER = [
   { ad: 'odunc', etiket: 'Ödünç ver' },
@@ -17,6 +18,23 @@ const SEKMELER = [
   { ad: 'rezervasyon', etiket: 'Rezervasyonlar' },
   { ad: 'kitap', etiket: 'Yeni kitap ekle' },
 ];
+
+// Özet kutularındaki simgelerin SVG yolları.
+const CIZIM = {
+  kitap: 'M12 6C9 4 6 4 2 4v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v14',
+  saat: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2',
+  onay: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-4 9 3 3 5-6',
+  sira: 'M4 6h16M4 12h16M4 18h10',
+};
+
+// Tablodaki son iade etiketi: gecikmişse kaç gün geçtiği, yaklaştıysa kaç gün kaldığı.
+function IadeEtiketi({ odunc }: { odunc: Odunc }) {
+  const gun = kalanGun(odunc.sonIadeTarihi);
+  if (gecikmisMi(odunc)) {
+    return <span className="etiket kirmizi">{Math.max(1, -gun)} gün gecikti</span>;
+  }
+  return gun <= 3 ? <span className="etiket turuncu">{gun} gün kaldı</span> : null;
+}
 
 export function KutuphaneciPaneli() {
   useBaslik('Yönetim paneli');
@@ -28,6 +46,11 @@ export function KutuphaneciPaneli() {
   const [bilgi, setBilgi] = useState('');
   const { durum, yenile } = useVeri<Odunc[]>(
     (signal) => istekGonder('/oduncler', { token, signal }),
+    [token],
+  );
+
+  const { durum: rezDurumu, yenile: rezYenile } = useVeri<Rezervasyon[]>(
+    (signal) => istekGonder('/rezervasyonlar', { token, signal }),
     [token],
   );
 
@@ -44,6 +67,7 @@ export function KutuphaneciPaneli() {
     try {
       setBilgi(await islem());
       yenile();
+      rezYenile(); // iade ve ödünç, rezervasyonların durumunu da değiştirir
       return true;
     } catch (e) {
       setHata(hataMetni(e));
@@ -90,6 +114,21 @@ export function KutuphaneciPaneli() {
 
   const aktifler = durum.tur === 'basarili' ? durum.veri.filter((o) => o.durum === 'aktif') : [];
   const gecikmisler = aktifler.filter(gecikmisMi);
+  const rezSay = (d: Rezervasyon['durum']) =>
+    rezDurumu.tur === 'basarili' ? rezDurumu.veri.filter((r) => r.durum === d).length : null;
+  const oduncSay = (liste: Odunc[]) => (durum.tur === 'basarili' ? liste.length : null);
+  const kutular = [
+    { ad: 'kitap ödünçte', sayi: oduncSay(aktifler), sekme: 'iade', renk: 'mavi', cizim: CIZIM.kitap },
+    {
+      ad: 'gecikmiş ödünç',
+      sayi: oduncSay(gecikmisler),
+      sekme: 'odunc',
+      renk: gecikmisler.length > 0 ? 'kirmizi' : 'mavi',
+      cizim: CIZIM.saat,
+    },
+    { ad: 'teslim bekliyor', sayi: rezSay('hazir'), sekme: 'rezervasyon', renk: 'yesil', cizim: CIZIM.onay },
+    { ad: 'sırada bekleyen', sayi: rezSay('bekliyor'), sekme: 'rezervasyon', renk: 'turuncu', cizim: CIZIM.sira },
+  ];
   const aranan = ara.trim().toLocaleLowerCase('tr');
   const bulunanlar = aktifler.filter((o) =>
     `${o.kitapBaslik} ${o.barkod} ${o.kullaniciAdi}`.toLocaleLowerCase('tr').includes(aranan),
@@ -119,14 +158,15 @@ export function KutuphaneciPaneli() {
         <tbody>
           {satirlar.map((o) => (
             <tr key={o.id} className={gecikmisMi(o) ? 'gecikmis' : ''}>
-              <td>{o.kitapBaslik}</td>
-              <td>{o.barkod}</td>
               <td>
-                {o.kullaniciAdi} ({o.kullaniciId})
+                <strong>{o.kitapBaslik}</strong>
+              </td>
+              <td className="barkod">{o.barkod}</td>
+              <td>
+                {o.kullaniciAdi} <small className="soluk">no: {o.kullaniciId}</small>
               </td>
               <td>
-                {tarihYaz(o.sonIadeTarihi)}{' '}
-                {gecikmisMi(o) && <span className="etiket kirmizi">Gecikmiş</span>}
+                {tarihYaz(o.sonIadeTarihi)} <IadeEtiketi odunc={o} />
               </td>
               <td>
                 <button onClick={() => iadeAl(o.id)}>İade al</button>
@@ -140,17 +180,10 @@ export function KutuphaneciPaneli() {
 
   return (
     <>
-      <h1>Yönetim paneli</h1>
-      {durum.tur === 'basarili' && (
-        <ul className="ozet">
-          <li className="kart">
-            <strong>{aktifler.length}</strong> kitap ödünçte
-          </li>
-          <li className={gecikmisler.length > 0 ? 'kart gecikmis' : 'kart'}>
-            <strong>{gecikmisler.length}</strong> gecikmiş ödünç
-          </li>
-        </ul>
-      )}
+      <section className="karsilama">
+        <h1>Yönetim paneli</h1>
+        <PanelOzeti kutular={kutular} sec={sekmeSec} />
+      </section>
 
       <div className="turler" role="group" aria-label="Panel bölümleri">
         {SEKMELER.map((s) => (
@@ -170,10 +203,10 @@ export function KutuphaneciPaneli() {
         </section>
       )}
 
-      {sekme === 'rezervasyon' && <RezervasyonListesi />}
+      {sekme === 'rezervasyon' && <RezervasyonListesi durum={rezDurumu} />}
 
       {sekme === 'kitap' && (
-        <section className="kart">
+        <section className="kart kitap-ekle">
           <h2>Yeni kitap ekle</h2>
           {/* key: yeni öneri gelince form onunla baştan açılır. */}
           <KitapFormu
@@ -189,14 +222,14 @@ export function KutuphaneciPaneli() {
       {durum.tur === 'yukleniyor' && <Yukleniyor />}
       {durum.tur === 'hata' && <HataMesaji mesaj={durum.mesaj} />}
       {durum.tur === 'basarili' && sekme === 'odunc' && (
-        <>
+        <section className="kart">
           <h2>Gecikmiş ödünçler</h2>
           {gecikmisler.length === 0 ? (
             <p className="bos">Gecikmiş ödünç yok.</p>
           ) : (
             tablo('Son iade tarihi geçenler', gecikmisler)
           )}
-        </>
+        </section>
       )}
       {durum.tur === 'basarili' && sekme === 'iade' && (
         <section className="kart">

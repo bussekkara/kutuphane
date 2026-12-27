@@ -1,19 +1,12 @@
 import { Link } from 'react-router';
-import { istekGonder } from '../api';
-import { useOturum } from '../context/useOturum';
-import { useVeri } from '../hooks/useVeri';
+import type { VeriDurumu } from '../hooks/useVeri';
 import type { Rezervasyon } from '../tipler';
 import { tarihYaz } from '../yardimcilar';
 import { HataMesaji, Yukleniyor } from './Durumlar';
+import { KitapKapagi } from './KitapKapagi';
 
 // Kütüphaneci panelindeki sekme: süren rezervasyonlar, teslim bekleyenler en üstte.
-export function RezervasyonListesi() {
-  const { token } = useOturum();
-  const { durum } = useVeri<Rezervasyon[]>(
-    (signal) => istekGonder('/rezervasyonlar', { token, signal }),
-    [token],
-  );
-
+export function RezervasyonListesi({ durum }: { durum: VeriDurumu<Rezervasyon[]> }) {
   if (durum.tur === 'yukleniyor') return <Yukleniyor />;
   if (durum.tur === 'hata') return <HataMesaji mesaj={durum.mesaj} />;
 
@@ -38,9 +31,17 @@ export function RezervasyonListesi() {
               {durum.veri.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    <Link to={`/kitaplar/${r.kitapId}`}>{r.kitapBaslik}</Link>
+                    <div className="kitap-hucre">
+                      <KitapKapagi {...r} baslik={r.kitapBaslik} />
+                      <div>
+                        <Link to={`/kitaplar/${r.kitapId}`}>{r.kitapBaslik}</Link>
+                        <p className="soluk">{r.yazar}</p>
+                      </div>
+                    </div>
                   </td>
-                  <td>{r.kullaniciAdi}</td>
+                  <td>
+                    <strong>{r.kullaniciAdi}</strong>
+                  </td>
                   <td>{tarihYaz(r.olusturmaZamani)}</td>
                   <td>
                     {r.durum === 'hazir' ? (
