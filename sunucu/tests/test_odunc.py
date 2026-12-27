@@ -67,6 +67,22 @@ def test_rezervasyon_akisi(client, hesap, gorevli, kitap_ekle):
     assert rezervasyon["kapakUrl"] is None
 
 
+def test_elindeki_kitabi_rezerve_edemez_409(client, hesap, gorevli, kitap_ekle):
+    kitap = kitap_ekle()
+    ayse, baslik = hesap("ayse")
+    can, _ = hesap("can")
+    nusha = kitap["nushalar"][0]["id"]
+    istek = {"kitapId": kitap["id"]}
+    odunc = odunc_ver(client, gorevli, nusha, ayse).json()
+    cevap = client.post("/rezervasyonlar", json=istek, headers=baslik)
+    assert cevap.status_code == 409
+    assert cevap.json()["detail"] == "Bu kitap zaten sizde"
+    # İade ettikten sonra kitap başkasına geçerse yeniden sıraya girebilir.
+    client.post(f"/oduncler/{odunc['id']}/iade", headers=gorevli)
+    odunc_ver(client, gorevli, nusha, can)
+    assert client.post("/rezervasyonlar", json=istek, headers=baslik).status_code == 201
+
+
 def test_kutuphaneci_suren_rezervasyonlari_gorur(client, hesap, gorevli, kitap_ekle):
     kitaplar = [kitap_ekle(1), kitap_ekle(2)]
     ali, _ = hesap("ali")

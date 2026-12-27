@@ -268,6 +268,18 @@ class Depo:
         )
         return self.db.scalars(stmt).first()
 
+    def _kitap_uyede_mi(self, kitap_id: int, kullanici_id: int) -> bool:
+        stmt = (
+            select(OduncDB.id)
+            .join(OduncDB.nusha)
+            .where(
+                NushaDB.kitap_id == kitap_id,
+                OduncDB.kullanici_id == kullanici_id,
+                OduncDB.durum == "aktif",
+            )
+        )
+        return self.db.scalars(stmt).first() is not None
+
     def _siradakini_hazirla(self, kitap_id: int) -> None:
         """En eski bekleyen rezervasyonu 'hazir' yapar (commit çağırana aittir)."""
         stmt = (
@@ -281,6 +293,8 @@ class Depo:
 
     def rezervasyon_ekle(self, kitap_id: int, kullanici_id: int) -> RezervasyonDB:
         kitap = self.kitap_getir(kitap_id)
+        if self._kitap_uyede_mi(kitap_id, kullanici_id):
+            raise cakisma("Bu kitap zaten sizde")
         if kitap.rafta_sayisi > 0:
             raise cakisma("Rafta nüsha var, rezervasyon gerekmez")
         if self._aktif_rezervasyon(kitap_id, kullanici_id) is not None:

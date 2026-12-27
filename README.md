@@ -78,6 +78,7 @@ Girişte e-posta değil, kullanıcı adı yazılır. Örnek veride 9 türde 49 k
 - Transaction'lar `BEGIN IMMEDIATE` ile başlar; eşzamanlı istekler limiti aşamaz.
 - Ödünç geçmişi olan kitap ve nüsha silinemez, böylece kayıtlar kaybolmaz.
 - İade gelince en eski bekleyen rezervasyon `hazir` olur.
+- Üye, o anda elinde olan kitabı rezerve edemez (409).
 - Kayıt olan herkes üyedir; kütüphaneci hesabı yalnız tohum verisiyle açılır.
 
 ## Bilinen eksikler
